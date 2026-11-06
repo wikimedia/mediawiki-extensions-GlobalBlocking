@@ -79,6 +79,16 @@ class GlobalBlockListPager extends TablePager {
 				$targetForUrl = $row->gb_address;
 				if ( $row->gb_autoblock_parent_id ) {
 					$targetForUrl = '#' . $row->gb_id;
+				} elseif ( $row->gb_target_central_id ) {
+					// If the target user is hidden from the performer, use the block ID to avoid
+					// exposing the username in the action links.
+					[ , $targetUserVisible ] = $this->globalBlockDetailsRenderer->getTargetUsername(
+						$row,
+						$this->getContext()
+					);
+					if ( !$targetUserVisible ) {
+						$targetForUrl = '#' . $row->gb_id;
+					}
 				}
 				$actionLinks = Html::rawElement(
 					'span',
