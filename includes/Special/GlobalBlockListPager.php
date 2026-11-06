@@ -9,6 +9,7 @@ use MediaWiki\Context\IContextSource;
 use MediaWiki\Extension\GlobalBlocking\Services\GlobalBlockingConnectionProvider;
 use MediaWiki\Extension\GlobalBlocking\Services\GlobalBlockingGlobalBlockDetailsRenderer;
 use MediaWiki\Extension\GlobalBlocking\Services\GlobalBlockingLinkBuilder;
+use MediaWiki\Extension\GlobalBlocking\Services\GlobalBlockingUserVisibilityLookup;
 use MediaWiki\Extension\GlobalBlocking\Services\GlobalBlockLookup;
 use MediaWiki\Html\Html;
 use MediaWiki\Linker\LinkRenderer;
@@ -33,7 +34,8 @@ class GlobalBlockListPager extends TablePager {
 		private readonly UserIdentityLookup $userIdentityLookup,
 		private readonly GlobalBlockingLinkBuilder $globalBlockingLinkBuilder,
 		GlobalBlockingConnectionProvider $globalBlockingConnectionProvider,
-		private readonly GlobalBlockingGlobalBlockDetailsRenderer $globalBlockDetailsRenderer
+		private readonly GlobalBlockingGlobalBlockDetailsRenderer $globalBlockDetailsRenderer,
+		private readonly GlobalBlockingUserVisibilityLookup $globalBlockingUserVisibilityLookup,
 	) {
 		// Set database before parent constructor so that the DB that has the globalblocks table is used
 		// over the local database which may not be the same database.
@@ -81,6 +83,18 @@ class GlobalBlockListPager extends TablePager {
 				$targetForUrl = $row->gb_address;
 				if ( $row->gb_autoblock_parent_id ) {
 					$targetForUrl = '#' . $row->gb_id;
+				} elseif ( $row->gb_target_central_id ) {
+					$targetName = $this->centralIdLookup->nameFromCentralId(
+						$row->gb_target_central_id,
+						CentralIdLookup::AUDIENCE_RAW
+					) ?? '';
+					$targetUserVisible = $this->globalBlockingUserVisibilityLookup->checkAuthorityCanSeeUser(
+						$targetName,
+						$this->getAuthority()
+					);
+					if ( !$targetUserVisible ) {
+						$targetForUrl = '#' . $row->gb_id;
+					}
 				}
 				$actionLinks = Html::rawElement(
 					'span',

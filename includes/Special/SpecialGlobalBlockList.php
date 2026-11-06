@@ -8,6 +8,7 @@ use MediaWiki\Context\DerivativeContext;
 use MediaWiki\Extension\GlobalBlocking\Services\GlobalBlockingConnectionProvider;
 use MediaWiki\Extension\GlobalBlocking\Services\GlobalBlockingGlobalBlockDetailsRenderer;
 use MediaWiki\Extension\GlobalBlocking\Services\GlobalBlockingLinkBuilder;
+use MediaWiki\Extension\GlobalBlocking\Services\GlobalBlockingUserVisibilityLookup;
 use MediaWiki\Extension\GlobalBlocking\Services\GlobalBlockLookup;
 use MediaWiki\Extension\GlobalBlocking\Widget\HTMLUserTextFieldAllowingGlobalBlockIds;
 use MediaWiki\HTMLForm\HTMLForm;
@@ -41,6 +42,7 @@ class SpecialGlobalBlockList extends FormSpecialPage {
 		private readonly GlobalBlockingLinkBuilder $globalBlockingLinkBuilder,
 		private readonly GlobalBlockingConnectionProvider $globalBlockingConnectionProvider,
 		private readonly GlobalBlockingGlobalBlockDetailsRenderer $globalBlockDetailsRenderer,
+		private readonly GlobalBlockingUserVisibilityLookup $globalBlockingUserVisibilityLookup,
 	) {
 		parent::__construct( 'GlobalBlockList' );
 	}
@@ -222,7 +224,8 @@ class SpecialGlobalBlockList extends FormSpecialPage {
 			$this->userIdentityLookup,
 			$this->globalBlockingLinkBuilder,
 			$this->globalBlockingConnectionProvider,
-			$this->globalBlockDetailsRenderer
+			$this->globalBlockDetailsRenderer,
+			$this->globalBlockingUserVisibilityLookup
 		);
 
 		if ( $this->queryValid && $pager->getNumRows() ) {

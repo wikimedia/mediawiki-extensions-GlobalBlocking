@@ -60,7 +60,8 @@
 				"GlobalBlocking.GlobalBlockLookup",
 				"GlobalBlocking.GlobalBlockingLinkBuilder",
 				"GlobalBlocking.GlobalBlockingConnectionProvider",
-				"GlobalBlocking.GlobalBlockingGlobalBlockDetailsRenderer"
+				"GlobalBlocking.GlobalBlockingGlobalBlockDetailsRenderer",
+				"GlobalBlocking.GlobalBlockingUserVisibilityLookup"
 			]
 		},
 		"GlobalBlockStatus": {
