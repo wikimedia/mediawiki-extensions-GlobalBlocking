@@ -46,7 +46,8 @@ class GlobalBlockListPagerTest extends MediaWikiIntegrationTestCase {
 			$this->getServiceContainer()->getUserIdentityLookup(),
 			$globalBlockingServices->getGlobalBlockingLinkBuilder(),
 			$globalBlockingServices->getGlobalBlockingConnectionProvider(),
-			$globalBlockingServices->getGlobalBlockDetailsRenderer()
+			$globalBlockingServices->getGlobalBlockDetailsRenderer(),
+			$globalBlockingServices->getGlobalBlockingUserVisibilityLookup()
 		);
 	}
 
