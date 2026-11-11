@@ -3,28 +3,39 @@ declare( strict_types=1 );
 
 namespace MediaWiki\Extension\GlobalBlocking\Services;
 
+use MediaWiki\Config\ServiceOptions;
 use MediaWiki\Extension\GlobalBlocking\Hooks\HookRunner;
 use MediaWiki\HookContainer\HookContainer;
 use MediaWiki\Linker\LinkTarget;
 use MediaWiki\Logging\ManualLogEntry;
 use MediaWiki\Title\Title;
 use MediaWiki\Title\TitleValue;
+use MediaWiki\User\CentralId\CentralIdLookup;
 use MediaWiki\User\UserIdentity;
+use MediaWiki\WikiMap\WikiMap;
 use StatusValue;
 use Wikimedia\Rdbms\IConnectionProvider;
 
 class GlobalBlockLocalStatusManager {
 
+	/** @internal Only for use by ServiceWiring.php */
+	public const array CONSTRUCTOR_OPTIONS = [
+		'GlobalBlockingLocalStatusTableMigrationStage',
+	];
+
 	private readonly HookRunner $hookRunner;
 
 	public function __construct(
+		private readonly ServiceOptions $options,
 		private readonly GlobalBlockLocalStatusLookup $globalBlockLocalStatusLookup,
 		private readonly GlobalBlockLookup $globalBlockLookup,
 		private readonly GlobalBlockingBlockPurger $globalBlockingBlockPurger,
 		private readonly GlobalBlockingConnectionProvider $globalBlockingConnectionProvider,
 		private readonly IConnectionProvider $localDbProvider,
+		private readonly CentralIdLookup $centralIdLookup,
 		HookContainer $hookContainer,
 	) {
+		$options->assertRequiredOptions( self::CONSTRUCTOR_OPTIONS );
 		$this->hookRunner = new HookRunner( $hookContainer );
 	}
 
@@ -93,6 +104,30 @@ class GlobalBlockLocalStatusManager {
 			->caller( __METHOD__ )
 			->execute();
 
+		if ( $this->options->get( 'GlobalBlockingLocalStatusTableMigrationStage' ) & SCHEMA_COMPAT_WRITE_NEW ) {
+			$localStatusFields = [
+				'gbls_by_central_id' => $this->centralIdLookup->centralIdFromLocalUser(
+					$performer,
+					CentralIdLookup::AUDIENCE_RAW
+				),
+				'gbls_reason' => trim( $reason ),
+			];
+
+			// Upsert is needed while we may stop writing new and re-enabling could leave the new table in an
+			// inconsistent state
+			$this->globalBlockingConnectionProvider->getPrimaryGlobalBlockingDatabase()->newInsertQueryBuilder()
+				->insertInto( 'global_block_local_status' )
+				->row( [
+					'gbls_gb_id' => $globalBlockId,
+					'gbls_wiki' => $this->getWikiIdForLocalStatusRow( $wikiId ),
+				] + $localStatusFields )
+				->onDuplicateKeyUpdate()
+				->uniqueIndexFields( [ 'gbls_gb_id', 'gbls_wiki' ] )
+				->set( $localStatusFields )
+				->caller( __METHOD__ )
+				->execute();
+		}
+
 		$this->addLogEntry( 'whitelist', $target, $reason, $performer );
 		$this->runLocalStatusChangeHook( $globalBlockId, true, $wikiId );
 		return StatusValue::newGood( [ 'id' => $globalBlockId ] );
@@ -123,16 +158,33 @@ class GlobalBlockLocalStatusManager {
 			return StatusValue::newFatal( 'globalblocking-local-status-nochange', $target );
 		}
 
-		// Locally re-enable the block by removing the associated global_block_whitelist row.
 		$this->localDbProvider->getPrimaryDatabase( $wikiId )->newDeleteQueryBuilder()
 			->deleteFrom( 'global_block_whitelist' )
 			->where( [ 'gbw_id' => $globalBlockId ] )
 			->caller( __METHOD__ )
 			->execute();
 
+		if ( $this->options->get( 'GlobalBlockingLocalStatusTableMigrationStage' ) & SCHEMA_COMPAT_WRITE_NEW ) {
+			$this->globalBlockingConnectionProvider->getPrimaryGlobalBlockingDatabase()->newDeleteQueryBuilder()
+				->deleteFrom( 'global_block_local_status' )
+				->where( [
+					'gbls_gb_id' => $globalBlockId,
+					'gbls_wiki' => $this->getWikiIdForLocalStatusRow( $wikiId ),
+				] )
+				->caller( __METHOD__ )
+				->execute();
+		}
+
 		$this->addLogEntry( 'dwhitelist', $target, $reason, $performer );
 		$this->runLocalStatusChangeHook( $globalBlockId, false, $wikiId );
 		return StatusValue::newGood( [ 'id' => $globalBlockId ] );
+	}
+
+	/**
+	 * Gets the gbls_wiki value for the given $wikiId.
+	 */
+	private function getWikiIdForLocalStatusRow( string|false $wikiId ): string {
+		return $wikiId === false ? WikiMap::getCurrentWikiId() : $wikiId;
 	}
 
 	private function runLocalStatusChangeHook(

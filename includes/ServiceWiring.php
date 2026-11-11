@@ -115,11 +115,16 @@ return [
 	): GlobalBlockLocalStatusManager {
 		$globalBlockingServices = GlobalBlockingServices::wrap( $services );
 		return new GlobalBlockLocalStatusManager(
+			new ServiceOptions(
+				GlobalBlockLocalStatusManager::CONSTRUCTOR_OPTIONS,
+				$services->getMainConfig()
+			),
 			$globalBlockingServices->getGlobalBlockLocalStatusLookup(),
 			$globalBlockingServices->getGlobalBlockLookup(),
 			$globalBlockingServices->getGlobalBlockingBlockPurger(),
 			$globalBlockingServices->getGlobalBlockingConnectionProvider(),
 			$services->getConnectionProvider(),
+			$services->getCentralIdLookup(),
 			$services->getHookContainer()
 		);
 	},

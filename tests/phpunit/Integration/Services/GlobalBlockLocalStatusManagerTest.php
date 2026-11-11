@@ -10,6 +10,7 @@ use MediaWiki\Linker\LinkTarget;
 use MediaWiki\MainConfigNames;
 use MediaWiki\Title\Title;
 use MediaWiki\Title\TitleValue;
+use MediaWiki\WikiMap\WikiMap;
 use MediaWikiIntegrationTestCase;
 use Wikimedia\Timestamp\ConvertibleTimestamp;
 
@@ -28,42 +29,86 @@ class GlobalBlockLocalStatusManagerTest extends MediaWikiIntegrationTestCase {
 		$this->overrideConfigValue( MainConfigNames::CentralIdLookupProvider, 'local' );
 	}
 
-	public static function provideValidTargets() {
+	public static function provideValidTargets(): array {
 		return [
-			'Target specified via IP address' => [
-				static fn () => '127.0.0.1', static fn () => static::$globalBlockId,
+			'Target specified via IP address when writing old' => [
+				'schemaMigrationStage' => SCHEMA_COMPAT_OLD,
+				'targetCallback' => static fn () => '127.0.0.1',
+				'globalBlockIdCallback' => static fn () => static::$globalBlockId,
 			],
-			'Target specified via global block ID' => [
-				static fn () => '#' . static::$globalBlockId, static fn () => static::$globalBlockId,
+			'Target specified via global block ID when writing old' => [
+				'schemaMigrationStage' => SCHEMA_COMPAT_OLD,
+				'targetCallback' => static fn () => '#' . static::$globalBlockId,
+				'globalBlockIdCallback' => static fn () => static::$globalBlockId,
+			],
+			'Target specified via IP address when writing old and new' => [
+				'schemaMigrationStage' => SCHEMA_COMPAT_OLD | SCHEMA_COMPAT_WRITE_NEW,
+				'targetCallback' => static fn () => '127.0.0.1',
+				'globalBlockIdCallback' => static fn () => static::$globalBlockId,
+			],
+			'Target specified via global block ID when writing old and new' => [
+				'schemaMigrationStage' => SCHEMA_COMPAT_OLD | SCHEMA_COMPAT_WRITE_NEW,
+				'targetCallback' => static fn () => '#' . static::$globalBlockId,
+				'globalBlockIdCallback' => static fn () => static::$globalBlockId,
 			],
 		];
 	}
 
 	/** @dataProvider provideValidTargets */
-	public function testLocallyDisableBlock( $targetCallback, $globalBlockIdCallback ) {
+	public function testLocallyDisableBlock(
+		int $schemaMigrationStage,
+		callable $targetCallback,
+		callable $globalBlockIdCallback
+	): void {
+		// ::truncateTable is needed because ::addDBDataOnce adds a logging row, but we need this cleared between tests
+		$this->truncateTable( 'logging' );
+		$this->overrideConfigValue( 'GlobalBlockingLocalStatusTableMigrationStage', $schemaMigrationStage );
+
 		$target = $targetCallback();
 		// Call the method under test
 		$performer = $this->getTestSysop()->getUser();
 		$status = GlobalBlockingServices::wrap( $this->getServiceContainer() )->getGlobalBlockLocalStatusManager()
 			->locallyDisableBlock( $target, 'test', $performer );
 		$this->assertStatusGood( $status, 'The returned status should be good.' );
-		// Verify that the global_block_whitelist table has one row.
-		$row = $this->getDb()->newSelectQueryBuilder()
-			->select( '*' )
-			->from( 'global_block_whitelist' )
-			->fetchRow();
-		$this->assertNotFalse( $row, 'The global_block_whitelist table should have one row.' );
-		// Verify that the row has the expected data
-		$this->assertArrayContains(
-			[
-				'gbw_by' => (string)$performer->getId(),
-				'gbw_by_text' => $performer->getName(),
-				'gbw_expiry' => 'infinity',
-				'gbw_id' => (string)$globalBlockIdCallback(),
-			],
-			(array)$row,
-			'The row in the global_block_whitelist table does not have the expected data.'
-		);
+
+		if ( $schemaMigrationStage & SCHEMA_COMPAT_WRITE_OLD ) {
+			$this->newSelectQueryBuilder()
+				->select( [ 'gbw_by', 'gbw_by_text', 'gbw_reason', 'gbw_expiry', 'gbw_id' ] )
+				->from( 'global_block_whitelist' )
+				->caller( __METHOD__ )
+				->assertRowValue( [
+					$performer->getId(),
+					$performer->getName(),
+					'test',
+					'infinity',
+					$globalBlockIdCallback(),
+				] );
+		} else {
+			$this->newSelectQueryBuilder()
+				->select( '1' )
+				->from( 'global_block_whitelist' )
+				->caller( __METHOD__ )
+				->assertEmptyResult();
+		}
+		if ( $schemaMigrationStage & SCHEMA_COMPAT_WRITE_NEW ) {
+			$this->newSelectQueryBuilder()
+				->select( [ 'gbls_wiki', 'gbls_by_central_id', 'gbls_reason', 'gbls_gb_id' ] )
+				->from( 'global_block_local_status' )
+				->caller( __METHOD__ )
+				->assertRowValue( [
+					WikiMap::getCurrentWikiId(),
+					$performer->getId(),
+					'test',
+					$globalBlockIdCallback(),
+				] );
+		} else {
+			$this->newSelectQueryBuilder()
+				->select( '1' )
+				->from( 'global_block_local_status' )
+				->caller( __METHOD__ )
+				->assertEmptyResult();
+		}
+
 		// Verify that the local disable caused the correct log entry
 		$this->assertThatLogWasAdded(
 			$target, 'whitelist',
@@ -121,40 +166,78 @@ class GlobalBlockLocalStatusManagerTest extends MediaWikiIntegrationTestCase {
 	}
 
 	/** @dataProvider provideValidTargets */
-	public function testLocallyEnableBlock( $targetCallback ) {
+	public function testLocallyEnableBlock( int $schemaMigrationStage, callable $targetCallback ): void {
+		// ::truncateTable is needed because ::addDBDataOnce adds a logging row, but we need this cleared between tests
+		$this->truncateTable( 'logging' );
+		$this->overrideConfigValue( 'GlobalBlockingLocalStatusTableMigrationStage', $schemaMigrationStage );
+
 		$target = $targetCallback();
 		$globalBlockingServices = GlobalBlockingServices::wrap( $this->getServiceContainer() );
 		// Disable the block on 127.0.0.1 so that we can re-enable it
 		$testSysop = $this->getTestSysop()->getUser();
-		$globalBlockingServices->getGlobalBlockLocalStatusManager()
-			->locallyDisableBlock( $target, 'test', $testSysop );
-		$this->assertSame(
-			1,
-			(int)$this->getDb()->newSelectQueryBuilder()
-				->select( 'COUNT(*)' )
-				->from( 'global_block_whitelist' )
-				->fetchField(),
-			'The global_block_whitelist table should have one row for the test to work.'
+		$this->assertStatusGood(
+			$globalBlockingServices->getGlobalBlockLocalStatusManager()
+				->locallyDisableBlock( $target, 'test', $testSysop )
 		);
+
 		// Call the method under test to re-enable the block.
 		$performer = $this->getTestSysop()->getUser();
 		$status = $globalBlockingServices->getGlobalBlockLocalStatusManager()
 			->locallyEnableBlock( $target, 'test', $performer );
 		$this->assertStatusGood( $status, 'The returned status should be good.' );
-		// Verify that the global_block_whitelist table has no rows.
-		$this->assertSame(
-			0,
-			(int)$this->getDb()->newSelectQueryBuilder()
-				->select( 'COUNT(*)' )
-				->from( 'global_block_whitelist' )
-				->fetchField(),
-			'The global_block_whitelist table should have no rows after re-enabling the block.'
-		);
+		$this->newSelectQueryBuilder()
+			->select( '1' )
+			->from( 'global_block_whitelist' )
+			->caller( __METHOD__ )
+			->assertEmptyResult();
+		$this->newSelectQueryBuilder()
+			->select( '1' )
+			->from( 'global_block_local_status' )
+			->caller( __METHOD__ )
+			->assertEmptyResult();
+
 		// Verify that the local enable caused the correct log entry
 		$this->assertThatLogWasAdded(
 			$target, 'dwhitelist',
 			'Local enable log entry was not added even though the local enable was successful.'
 		);
+	}
+
+	public function testLocallyEnableBlockOnlyDeletesLocalStatusRowForGivenWiki(): void {
+		$this->overrideConfigValue(
+			'GlobalBlockingLocalStatusTableMigrationStage',
+			SCHEMA_COMPAT_OLD | SCHEMA_COMPAT_WRITE_NEW
+		);
+
+		// Add a row for another wiki. Re-enabling the block on this wiki must not remove it.
+		$this->getDb()->newInsertQueryBuilder()
+			->insertInto( 'global_block_local_status' )
+			->row( [
+				'gbls_gb_id' => self::$globalBlockId,
+				'gbls_wiki' => 'otherwiki',
+				'gbls_by_central_id' => 1,
+				'gbls_reason' => 'test',
+			] )
+			->caller( __METHOD__ )
+			->execute();
+
+		$localStatusManager = GlobalBlockingServices::wrap( $this->getServiceContainer() )
+			->getGlobalBlockLocalStatusManager();
+		$testSysop = $this->getTestSysop()->getUser();
+		$this->assertStatusGood(
+			$localStatusManager->locallyDisableBlock( '127.0.0.1', 'test', $testSysop ),
+			'Locally disabling the block should succeed for the test to work.'
+		);
+		$this->assertStatusGood(
+			$localStatusManager->locallyEnableBlock( '127.0.0.1', 'test', $testSysop ),
+			'The returned status should be good.'
+		);
+
+		$this->newSelectQueryBuilder()
+			->select( 'gbls_wiki' )
+			->from( 'global_block_local_status' )
+			->caller( __METHOD__ )
+			->assertFieldValue( 'otherwiki' );
 	}
 
 	/** @dataProvider provideNotBlockedTargets */
