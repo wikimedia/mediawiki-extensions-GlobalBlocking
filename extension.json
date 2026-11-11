@@ -325,6 +325,10 @@
 		"GlobalBlockingWikisWhereGlobalBlocksDoNotApply": {
 			"description": "List of wiki IDs where the $wgApplyGlobalBlocks setting is not enabled or the GlobalBlocking extension is not installed. This is used to avoid implying a global block applies to a user on a wiki where global blocks are not enabled.",
 			"value": []
+		},
+		"GlobalBlockingLocalStatusTableMigrationStage": {
+			"description": "The migration stage for moving from the global_block_whitelist table to global_block_local_status table. Currently set by default as SCHEMA_COMPAT_OLD (3).",
+			"value": 3
 		}
 	},
 	"ServiceWiringFiles": [
