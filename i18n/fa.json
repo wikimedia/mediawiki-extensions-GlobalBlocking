@@ -36,7 +36,7 @@
 	"globalblocking-block-legend": "بستن دسترسی نشانی یک آی‌پی به‌طور سراسری",
 	"globalblocking-target": "نام کاربری، نشانی آی‌پی یا بازهٔ آی‌پی",
 	"globalblocking-target-with-block-ids": "نام کاربری، نشانی آی‌پی، بازهٔ آی‌پی یا شناسهٔ قطع دسترسی:",
-	"globalblocking-ipbanononly": "فقط بستن کاربران ناشناس به صورت جهانی",
+	"globalblocking-ipbanononly": "فقط بستن کاربران ناشناس به‌صورت جهانی",
 	"globalblocking-block-disable-account-creation": "غیرفعال‌سازی سراسری قابلیت ایجاد حساب",
 	"globalblocking-block-enable-autoblock": "قطع دسترسی سراسری خودکار {{PLURAL:$1|آخرین نشانی آی‌پی|$1 نشانی آی‌پی اخیر}} مورد استفادهٔ این کاربر، و هر نشانی آی‌پی بعدی که از آن‌ها برای ویرایش تلاش می‌کند، برای مدت $2",
 	"globalblocking-block-target-invalid": "نام کاربری، نشانی آی‌پی یا بازهٔ آی‌پی که وارد کردید ($1) نامعتبر است.",
