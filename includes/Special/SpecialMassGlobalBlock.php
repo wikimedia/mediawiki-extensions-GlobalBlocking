@@ -381,7 +381,7 @@ class SpecialMassGlobalBlock extends SpecialPage {
 					[ 'target' => "#{$globalBlockRow->gb_id}" ],
 				)
 			);
-			$row[] = Html::rawElement( 'td', [], $this->getLanguage()->formatExpiry( $globalBlockRow->gb_expiry ) );
+			$row[] = Html::element( 'td', [], $this->getLanguage()->formatExpiry( $globalBlockRow->gb_expiry ) );
 
 			$options = $this->globalBlockDetailsRenderer->getBlockOptionsForDisplay(
 				$globalBlockRow, $this->getContext()
@@ -414,7 +414,7 @@ class SpecialMassGlobalBlock extends SpecialPage {
 	private function buildTargetForDisplay( string $target ): string {
 		$globalBlockId = GlobalBlockLookup::isAGlobalBlockId( $target );
 		if ( $globalBlockId ) {
-			return $this->msg( 'globalblocking-global-block-id', $globalBlockId )->text();
+			return $this->msg( 'globalblocking-global-block-id', $globalBlockId )->escaped();
 		}
 
 		$targetUserIdentity = $this->userIdentityLookup->getUserIdentityByName( $target );
