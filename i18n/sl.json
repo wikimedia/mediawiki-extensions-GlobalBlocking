@@ -53,7 +53,13 @@
 	"globalblocking-list-tempaccountblocks": "Skrij blokiranja začasnih računov",
 	"globalblocking-list-rangeblocks": "Skrij blokiranja razponov",
 	"globalblocking-list-userblocks": "Skrij blokiranja računov",
+	"globalblocking-list-autoblocks": "Skrij samodejna blokiranja",
+	"globalblocking-list-table-heading-timestamp": "Časovni žig",
+	"globalblocking-list-table-heading-target": "Cilj",
+	"globalblocking-list-table-heading-expiry": "Preteče",
+	"globalblocking-list-table-heading-by": "Blokator",
 	"globalblocking-list-table-heading-params": "Parametri blokiranja",
+	"globalblocking-list-table-heading-reason": "Razlog",
 	"globalblocking-list-noresults": "Za navedene parametre ni bil najden noben zadetek.",
 	"globalblocking-goto-block": "Globalno blokiraj IP-naslov",
 	"globalblocking-goto-unblock": "Odstrani globalno blokiranje",
@@ -88,6 +94,7 @@
 	"globalblocking-logentry-unblock": "$1 je {{GENDER:$2|odstranil globalno blokiranje|odstranila globalno blokiranje|odstranil_a globalno blokiranje}} uporabnika_ce {{GENDER:$4|$3}}",
 	"globalblocking-logentry-whitelist": "$1 je lokalno {{GENDER:$2|preklical|preklicala|preklical_a}} globalno blokiranje $3",
 	"globalblocking-logentry-dewhitelist": "$1 je lokalno znova {{GENDER:$2|uveljavil|uveljavila|uveljavil_a}} globalno blokiranje $3",
+	"globalblocking-block-flag-account-creation-disabled": "onemogočeno ustvarjanje računov",
 	"globalblocking-loglink": "Uporabnik $1 je globalno blokiran ([[{{#Special:GlobalBlockList}}/$1|vse podrobnosti]]).",
 	"globalblocking-contribs-notice": "Ta uporabnik je trenutno globalno blokiran.\nSpodaj je za referenco naveden vnos iz dnevnika globalnih blokiranj:",
 	"globalblocking-showlog": "Ta uporabnik je že bil blokiran.\nZa sklicevanje so tu navedeni dnevniški zapisi o blokiranju:",
@@ -122,5 +129,6 @@
 	"globalblocking-blockedtext-proxy": "Blokirani posredniški naslov je $1.",
 	"globalblocking-blockedtext-username": "Vaše uporabniško ime je $1.",
 	"globalblocking-autoblocker-hidden-block": "Globalno samodejno blokiranje, ker je vaš IP-naslov pred kratkim uporabil uporabnik, ki je  blokiran z ID-jem blokiranja št. $1.",
+	"globalblocking-global-autoblock-id": "Globalno samodejno blokiranje #$1",
 	"globalblocking-global-block-id": "Globalno blokiranje št. $1"
 }
