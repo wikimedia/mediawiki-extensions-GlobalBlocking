@@ -2,12 +2,15 @@
 	"@metadata": {
 		"authors": [
 			"Saraiki",
+			"Tauqeerkhansurani",
 			"Umar Shahid"
 		]
 	},
 	"globalblocking-block": "ورتݨ آلے کوں عالمی طور تے بلاک کرو",
 	"globalblocking-block-legend": "ورتݨ آلے کوں عالمی طور تے بلاک کرو",
 	"globalblocking-block-submit": "ایں ورتݨ آلے کوں عالمی طور تے بلاک کرو",
+	"globalblocking-search-legend": "عالمی روک ڳولو",
+	"globalblocking-search-submit": "روکاں ڳولو",
 	"globalblocking-list-block": "پابندی لاؤ",
 	"globalblocking-list-tempaccountblocks": "عارضی بلاک  اکاؤنٹاں کوں لُکاؤ",
 	"globalblocking-list-table-heading-target": "نشانہ",
