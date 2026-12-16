@@ -5,7 +5,7 @@ const specialGlobalBlock = require( '../../../modules/ext.globalBlocking/special
 QUnit.module( 'ext.globalBlocking.special.globalBlock', QUnit.newMwEnvironment() );
 
 function setUpDocumentForTest() {
-	// eslint-disable-next-line no-jquery/no-global-selector
+
 	const $qunitFixture = $( '#qunit-fixture' );
 
 	// Create the barebones HTML structure added by SpecialInvestigate::addBlockForm

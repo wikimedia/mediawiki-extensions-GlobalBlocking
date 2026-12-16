@@ -7,7 +7,7 @@ const preventFlashFromHideIfFields = require(
 QUnit.module( 'ext.globalBlocking.preventFlashFromHideIfFields', QUnit.newMwEnvironment() );
 
 QUnit.test( 'Adds mw-globalblocking-js-loaded class to relevant elements', ( assert ) => {
-	// eslint-disable-next-line no-jquery/no-global-selector
+
 	const $qunitFixture = $( '#qunit-fixture' );
 
 	const node = document.createElement( 'div' );
