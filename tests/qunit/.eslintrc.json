@@ -1,9 +1,0 @@
-{
-	"root": true,
-	"extends": [
-		"wikimedia/mediawiki/qunit"
-	],
-	"rules": {
-		"qunit/no-loose-assertions": "warn"
-	}
-}
