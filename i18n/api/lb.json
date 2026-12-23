@@ -6,7 +6,7 @@
 		]
 	},
 	"globalblocking-apierror-badip": "D'IP-Adress $1 ass net gülteg",
-	"apihelp-globalblock-summary": "E Benotzer global spären oder d'Spär global ophiewen.",
+	"apihelp-globalblock-summary": "E Benotzer global spären oder entspären.",
 	"apihelp-globalblock-param-target": "D'Zil-IP-Adress oder -Benotzernumm. Kann net zesumme mat <var>$1id</var> benotzt ginn.",
 	"apihelp-globalblock-param-anononly": "Spezifizéiert ob d'Spär sech nëmmen op ausgeloggt Benotzer global applizéiere soll.",
 	"apihelp-globalblock-param-modify": "Gitt dëst un, wann d'Spär (wann et esou eng gëtt) vum Zil geännert gi soll.",
