@@ -95,7 +95,7 @@
 	"globalblocking-logentry-block": "{{GENDER:$2|De(n) $1|D'$1|De Benotzer $1}} huet {{GENDER:$4|de(n) $3|d'$3|$3}} fir $5 global gespaart $6",
 	"globalblocking-logentry-modify-old-format": "{{GENDER:$2|De(n) $1|D'$1|De Benotzer $1}} huet d'Astellunge vun der globaler Spär {{GENDER:$4|vum $3|vum $3|vun $3}} geännert ($5)",
 	"globalblocking-logentry-modify": "{{GENDER:$2|De(n) $1|D'$1}} huet d'Astellunge vun der globaler Spär vum {{GENDER:$4|$3}} mat enger Spärdauer vu(n) $5 geännert $6",
-	"globalblocking-logentry-unblock": "{{GENDER:$2|De(n) $1|D'$1|De Benotzer $1}} huet d'global Spär {{GENDER:$4|vum $3|vum $3|vun $3}} opgehuewen",
+	"globalblocking-logentry-unblock": "{{GENDER:$2|De(n) $1|D'$1|De Benotzer $1}} huet d'global Spär {{GENDER:$4|vum $3}} opgehuewen",
 	"globalblocking-logentry-whitelist": "{{GENDER:$2|De(n) $1|D'$1|De Benotzer $1}} huet d'global Spär {{GENDER:$4|vum $3|vum $3|vun $3}} lokal desaktivéiert",
 	"globalblocking-logentry-dewhitelist": "{{GENDER:$2|De(n) $1|D'$1|De Benotzer $1}} huet d'global Spär {{GENDER:$4|vum $3|vum $3|vun $3}} lokal reaktivéiert",
 	"globalblocking-block-flag-anon-only": "nëmmen anonym Benotzer",
